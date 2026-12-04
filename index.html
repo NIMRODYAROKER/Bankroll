@@ -98,19 +98,25 @@ html,body{overflow:hidden;overscroll-behavior:none}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
 
 /* balance row: total + add button */
-.bal{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 66px}
+.bal{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 .bal>div:first-child{min-width:0;text-align:center}
 .bal .label{text-align:center}
 .bal .total{text-align:center}
-.bal .addbtn{position:absolute;left:0;top:50%;margin-top:-27px}
-.bal .addbtn:active{transform:scale(.9)}
+.bcard.open{height:auto;min-height:40dvh}
+/* gentle fill: chip ring + warm glow behind the balance */
+.cglow{position:absolute;left:50%;top:52%;width:260px;height:260px;transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(circle,rgba(217,180,106,.13) 0%,rgba(217,180,106,.04) 40%,transparent 70%)}
+.cemb{position:absolute;left:50%;top:52%;width:230px;height:230px;transform:translate(-50%,-50%) rotate(0deg);color:var(--gold);opacity:.09;pointer-events:none;
+  animation:spin 120s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .bal .total{font-size:clamp(40px,13vw,54px)}
-.addbtn{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#1a150b;
-  background:linear-gradient(150deg,#f6e2b4 0%,#d9b46a 55%,#b48d45 100%);
-  box-shadow:0 10px 26px -8px rgba(217,180,106,.55),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.18);
-  transition:transform .45s var(--spring)}
-.addbtn svg{width:22px;height:22px;transition:transform .45s var(--spring)}
-.addbtn:active{transform:scale(.9);transition-duration:.12s}
+.addbtn{position:relative;flex:none;height:40px;padding:0 20px;border-radius:999px;display:flex;align-items:center;gap:8px;
+  font-size:14px;font-weight:500;letter-spacing:.02em;color:var(--gold-2);
+  background:rgba(217,180,106,.1);border:1px solid rgba(217,180,106,.45);
+  box-shadow:inset 0 1px 0 rgba(241,217,164,.15);
+  transition:transform .45s var(--spring),background .25s}
+.addbtn svg{width:16px;height:16px;transition:transform .45s var(--spring)}
+.addbtn:active{transform:scale(.94);transition-duration:.12s;background:rgba(217,180,106,.18)}
 .bcard.open .addbtn svg{transform:rotate(45deg)}
 
 /* amount entry: hidden until the add button is pressed */
@@ -265,12 +271,14 @@ html,body{overflow:hidden;overscroll-behavior:none}
         <circle cx="32" cy="32" r="22" fill="none" stroke="#d9b46a" stroke-width="5" stroke-dasharray="9 9"/>
       </svg>
     </div>
+    <div class="cglow" aria-hidden="true"></div>
+    <svg class="cemb" aria-hidden="true"><use href="#ring"/></svg>
     <div class="bal">
       <div>
         <div class="label">יתרה כוללת</div>
         <div class="total" id="total"><span id="sign"></span><span class="cur">₪</span><span id="totalNum">0</span></div>
       </div>
-      <button class="addbtn" id="addBtn" aria-label="הוספת משחק" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="addbtn" id="addBtn" aria-label="הוספת משחק" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="addTxt">הוספת משחק</span></button>
     </div>
     <div class="entrybox" id="entryBox"><div>
     <div class="sep" aria-hidden="true"></div>
@@ -503,6 +511,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
     card.classList.toggle('open', open);
     $('addBtn').setAttribute('aria-expanded', open);
     $('addBtn').setAttribute('aria-label', open ? 'סגירה' : 'הוספת משחק');
+    $('addTxt').textContent = open ? 'סגירה' : 'הוספת משחק';
     if (open) setTimeout(() => input.focus(), 60);
     else { input.value = ''; input.blur(); fitInput(); $('btnWin').disabled = $('btnLoss').disabled = true; }
   }
