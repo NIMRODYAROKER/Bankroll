@@ -108,6 +108,8 @@ html,body{overflow:hidden;overscroll-behavior:none}
   background:radial-gradient(circle,rgba(217,180,106,.13) 0%,rgba(217,180,106,.04) 40%,transparent 70%)}
 .cemb{position:absolute;left:50%;top:52%;width:230px;height:230px;transform:translate(-50%,-50%) rotate(0deg);color:var(--gold);opacity:.09;pointer-events:none;
   animation:spin 120s linear infinite}
+.cemb,.cglow{transition:opacity .4s}
+.bcard.open .cemb{opacity:.04}.bcard.open .cglow{opacity:.5}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .bal .total{font-size:clamp(40px,13vw,54px)}
 .addbtn{position:relative;flex:none;height:40px;padding:0 20px;border-radius:999px;display:flex;align-items:center;gap:8px;
