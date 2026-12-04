@@ -61,7 +61,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input{font:inherit;color:inherit}
 
 /* ---------- Living background ---------- */
-.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(241,217,164,.07) 50%,transparent 65%),
+    linear-gradient(135deg,#1a1a1e 0%,#0c0c0f 55%,#18160f 100%)}
 .glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:breathe 14s ease-in-out infinite}
 .glow.g1{width:70vmax;height:70vmax;top:-38vmax;right:-22vmax;background:radial-gradient(circle,rgba(217,180,106,.30),transparent 62%)}
 .glow.g2{width:60vmax;height:60vmax;bottom:-34vmax;left:-24vmax;background:radial-gradient(circle,rgba(31,140,92,.26),transparent 62%);animation-delay:-7s}
