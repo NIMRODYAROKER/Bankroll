@@ -87,7 +87,8 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .bc-top,.bc-bot{position:relative;display:flex;justify-content:space-between;align-items:center}
 .bc-top span{font-weight:600;letter-spacing:.28em;font-size:12px;color:var(--gold-2)}
 .bc-top svg{width:22px;height:22px}
-.bc-bot{font-size:12px;color:var(--muted)}
+.bc-bot{display:grid!important;grid-template-columns:1fr auto 1fr;gap:10px;font-size:12px;color:var(--muted)}
+.bc-bot>span:last-child{text-align:left;white-space:nowrap}
 .label{position:relative;font-size:12px;color:var(--muted);margin-bottom:4px}
 .total{position:relative;font-weight:700;font-size:clamp(32px,10vw,42px);line-height:1;
   direction:ltr;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
@@ -103,46 +104,56 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .bal .label{text-align:center}
 .bal .total{display:inline-block;position:relative;text-align:center}
 .bal .total .pre{position:absolute;right:100%;top:0;white-space:nowrap}
-.bcard.open{height:auto;min-height:40dvh}
 /* gentle fill: chip ring + warm glow behind the balance */
 .cglow{position:absolute;left:50%;top:var(--ry,52%);width:260px;height:260px;transform:translate(-50%,-50%);pointer-events:none;
   background:radial-gradient(circle,rgba(217,180,106,.13) 0%,rgba(217,180,106,.04) 40%,transparent 70%)}
 .cemb{position:absolute;left:50%;top:var(--ry,52%);width:230px;height:230px;transform:translate(-50%,-50%) rotate(0deg);color:var(--gold);opacity:.09;pointer-events:none;
   animation:spin 120s linear infinite}
 .cemb,.cglow{transition:opacity .4s}
-.bcard.open .cemb{opacity:.04}.bcard.open .cglow{opacity:.5}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .bal .total{font-size:clamp(40px,13vw,54px)}
-.addbtn{position:relative;flex:none;height:40px;padding:0 20px;border-radius:999px;display:flex;align-items:center;gap:8px;
+.curu{font-size:17px;font-weight:500;color:var(--gold-2);opacity:.7;text-align:center;margin-top:6px;line-height:1}
+.addbtn{position:relative;flex:none;height:36px;padding:0 16px;border-radius:999px;display:flex;align-items:center;gap:8px;
   font-size:14px;font-weight:500;letter-spacing:.02em;color:var(--gold-2);
   background:rgba(217,180,106,.1);border:1px solid rgba(217,180,106,.45);
   box-shadow:inset 0 1px 0 rgba(241,217,164,.15);
   transition:transform .45s var(--spring),background .25s}
 .addbtn svg{width:16px;height:16px;transition:transform .45s var(--spring)}
 .addbtn:active{transform:scale(.94);transition-duration:.12s;background:rgba(217,180,106,.18)}
-.bcard.open .addbtn svg{transform:rotate(45deg)}
 
-/* amount entry: hidden until the add button is pressed */
-.entrybox{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s var(--ease),opacity .3s}
-.entrybox>div{overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:12px}
-.bcard.open .entrybox{grid-template-rows:1fr;opacity:1}
-.bcard.open .bc-bot{display:none}
-.entry{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
-.amount{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;cursor:text}
+/* add-game window */
+.modal{position:fixed;inset:0;z-index:25;display:flex;justify-content:center;align-items:flex-start;
+  padding:calc(env(safe-area-inset-top) + 16vh) 18px 18px;
+  background:rgba(5,5,7,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.modal.show{opacity:1;visibility:visible;transition:opacity .3s}
+.mbox{position:relative;width:100%;max-width:400px;border-radius:26px;padding:16px 18px 18px;
+  display:flex;flex-direction:column;gap:18px;
+  background:linear-gradient(160deg,#1d1d21 0%,#111114 55%,#1a170f 100%);
+  border:1px solid rgba(217,180,106,.3);
+  box-shadow:0 40px 80px -20px rgba(0,0,0,.9),inset 0 1px 0 rgba(241,217,164,.2);
+  transform:translateY(18px) scale(.96);transition:transform .5s var(--spring)}
+.modal.show .mbox{transform:none}
+.mhead{display:flex;justify-content:space-between;align-items:center}
+.mhead h2{margin:0;font-size:15px;font-weight:500;color:var(--gold-2);letter-spacing:.02em}
+.mhead .close{width:38px;height:38px}
+.mhead .close svg{width:15px;height:15px}
+.amount{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 2px;cursor:text}
 .amount .lbl{font-size:12px;color:var(--muted)}
-.amount .field{display:flex;align-items:baseline;justify-content:flex-end;direction:ltr;line-height:1}
-.amount .cur{font-size:16px;font-weight:500;color:var(--gold-2);opacity:.8;margin-right:3px}
+.amount .field{display:flex;align-items:baseline;justify-content:center;direction:ltr;line-height:1}
+.amount .cur{font-size:22px;font-weight:500;color:var(--gold-2);opacity:.8;margin-right:4px}
 .amount input{width:1.2ch;max-width:100%;box-sizing:content-box;padding:0;background:none;border:0;outline:0;
-  font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--gold-2);text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+  font-size:48px;font-weight:700;letter-spacing:-.03em;color:var(--gold-2);text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
 .amount input::placeholder{color:rgba(241,217,164,.25)}
+.amount .uline{width:140px;height:1px;background:linear-gradient(90deg,transparent,rgba(217,180,106,.45),transparent)}
 
-.actions{display:flex;gap:8px;flex:none}
-.act{height:38px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:6px;
-  font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--tone);
+.actions{display:flex;gap:10px}
+.act{flex:1;height:50px;padding:0 14px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:7px;
+  font-size:15px;font-weight:600;letter-spacing:.02em;color:var(--tone);
   background:rgba(255,255,255,.035);border:1px solid var(--rim);
   transition:transform .4s var(--spring),opacity .3s,background .25s}
 .act:not([disabled]):active{transform:scale(.93);transition-duration:.12s;background:rgba(255,255,255,.08)}
-.act svg{width:13px;height:13px}
+.act svg{width:14px;height:14px}
 .act.win{--tone:var(--win);--rim:rgba(143,191,159,.35)}
 .act.loss{--tone:var(--loss);--rim:rgba(212,134,142,.35)}
 .act[disabled]{opacity:.35}
@@ -279,24 +290,11 @@ html,body{overflow:hidden;overscroll-behavior:none}
     <div class="bal">
       <div>
         <div class="label">יתרה כוללת</div>
-        <div class="total" id="total"><span class="pre"><span id="sign"></span><span class="cur">₪</span></span><span id="totalNum">0</span></div>
-      </div>
-      <button class="addbtn" id="addBtn" aria-label="הוספת משחק" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="addTxt">הוספת משחק</span></button>
-    </div>
-    <div class="entrybox" id="entryBox"><div>
-    <div class="sep" aria-hidden="true"></div>
-    <div class="entry">
-      <label class="amount">
-        <span class="lbl">סכום המשחק</span>
-        <span class="field"><span class="cur">₪</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום המשחק"></span>
-      </label>
-      <div class="actions">
-        <button class="act win" id="btnWin" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>רווח</button>
-        <button class="act loss" id="btnLoss" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>הפסד</button>
+        <div class="total" id="total"><span class="pre"><span id="sign"></span></span><span id="totalNum">0</span></div>
+        <div class="curu">₪</div>
       </div>
     </div>
-    </div></div>
-    <div class="bc-bot"><span id="sub">עוד לא נרשמו משחקים</span><span id="since"></span></div>
+    <div class="bc-bot"><span id="sub">עוד לא נרשמו משחקים</span><button class="addbtn" id="addBtn" aria-label="הוספת משחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="addTxt">הוספת משחק</span></button><span id="since"></span></div>
   </section>
 
   <section class="extras">
@@ -317,6 +315,24 @@ html,body{overflow:hidden;overscroll-behavior:none}
     <button class="close" id="sheetClose" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="sheet-b" id="sheetBody"></div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox">
+    <div class="mhead">
+      <h2 id="mTitle">משחק חדש</h2>
+      <button class="close" id="mClose" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <label class="amount">
+      <span class="lbl">סכום המשחק</span>
+      <span class="field"><span class="cur">₪</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום המשחק"></span>
+      <span class="uline" aria-hidden="true"></span>
+    </label>
+    <div class="actions">
+      <button class="act win" id="btnWin" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>רווח</button>
+      <button class="act loss" id="btnLoss" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>הפסד</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">ביטול</button></div>
@@ -522,16 +538,15 @@ html,body{overflow:hidden;overscroll-behavior:none}
       entries = entries.filter(x => x.id !== e.id); save(); renderAll(true);
     });
   }
-  const card = document.querySelector('.bcard');
   function setEntry(open) {
-    card.classList.toggle('open', open);
-    $('addBtn').setAttribute('aria-expanded', open);
-    $('addBtn').setAttribute('aria-label', open ? 'סגירה' : 'הוספת משחק');
-    $('addTxt').textContent = open ? 'סגירה' : 'הוספת משחק';
+    $('modal').classList.toggle('show', open);
     if (open) setTimeout(() => input.focus(), 60);
     else { input.value = ''; input.blur(); fitInput(); $('btnWin').disabled = $('btnLoss').disabled = true; }
   }
-  $('addBtn').onclick = () => setEntry(!card.classList.contains('open'));
+  $('addBtn').onclick = () => setEntry(true);
+  $('mClose').onclick = () => setEntry(false);
+  $('modal').addEventListener('click', e => { if (e.target === $('modal')) setEntry(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('modal').classList.contains('show')) setEntry(false); });
 
   $('btnWin').onclick = () => add(1);
   $('btnLoss').onclick = () => add(-1);
