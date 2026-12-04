@@ -68,14 +68,15 @@ input{font:inherit;color:inherit}
 
 /* ---------- Layout ---------- */
 .app{position:relative;z-index:1;max-width:480px;margin:0 auto;
-  padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 28px);
-  display:flex;flex-direction:column;gap:24px;min-height:100dvh}
+  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 14px);
+  display:flex;flex-direction:column;gap:12px;height:100dvh;overflow:hidden}
+html,body{overflow:hidden;overscroll-behavior:none}
 
 @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 
 /* main card: total + entry */
-.bcard{position:relative;overflow:hidden;border-radius:28px;padding:22px 22px 26px;
-  display:flex;flex-direction:column;gap:18px;
+.bcard{position:relative;overflow:hidden;border-radius:24px;padding:14px 18px 16px;flex:none;
+  display:flex;flex-direction:column;gap:10px;
   background:linear-gradient(160deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.02) 45%,rgba(217,180,106,.05) 100%);
   backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);
   border:1px solid rgba(217,180,106,.3);
@@ -84,10 +85,10 @@ input{font:inherit;color:inherit}
 .sep{position:relative;height:1px;background:linear-gradient(90deg,transparent,rgba(217,180,106,.35),transparent)}
 .bc-top,.bc-bot{position:relative;display:flex;justify-content:space-between;align-items:center}
 .bc-top span{font-weight:600;letter-spacing:.28em;font-size:12px;color:var(--gold-2)}
-.bc-top svg{width:26px;height:26px}
+.bc-top svg{width:22px;height:22px}
 .bc-bot{font-size:12px;color:var(--muted)}
 .label{position:relative;font-size:12px;color:var(--muted);margin-bottom:4px}
-.total{position:relative;font-weight:700;font-size:clamp(42px,13vw,56px);line-height:1;
+.total{position:relative;font-weight:700;font-size:clamp(32px,10vw,42px);line-height:1;
   direction:ltr;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
   color:var(--c,var(--gold-2));transition:color .4s}
 .total.neg{--c:var(--loss)}
@@ -95,41 +96,57 @@ input{font:inherit;color:inherit}
 .total.bump{animation:bump .5s var(--spring)}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
 
-/* amount entry */
-.amount{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
-.amount .lbl{font-size:13px;color:var(--muted)}
-.amount .field{display:flex;align-items:baseline;justify-content:center;gap:4px;direction:ltr}
-.amount .cur{font-size:28px;font-weight:300;color:var(--gold)}
-.amount input{width:1.2ch;max-width:70vw;box-sizing:content-box;padding:0 2px;background:none;border:0;outline:0;font-size:46px;font-weight:300;
-  letter-spacing:-.02em;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
-.amount input::placeholder{color:rgba(244,239,230,.28)}
-.amount .uline{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transition:width .5s var(--spring)}
-.amount:focus-within .uline{width:200px}
+/* amount entry: same language as the top half */
+.entry{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.amount{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;cursor:text}
+.amount .lbl{font-size:12px;color:var(--muted)}
+.amount .field{display:flex;align-items:baseline;justify-content:flex-end;direction:ltr;line-height:1}
+.amount .cur{font-size:16px;font-weight:500;color:var(--gold-2);opacity:.8;margin-right:3px}
+.amount input{width:1.2ch;max-width:100%;box-sizing:content-box;padding:0;background:none;border:0;outline:0;
+  font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--gold-2);text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+.amount input::placeholder{color:rgba(241,217,164,.25)}
 
-.actions{display:flex;justify-content:center;gap:34px}
-.actwrap{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--muted)}
-.act{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;position:relative;color:var(--tone);
-  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02));
-  border:1px solid var(--rim);
-  box-shadow:0 16px 30px -14px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.14);
-  transition:transform .45s var(--spring),opacity .3s,border-color .3s}
-.act:not([disabled]):active{transform:scale(.9);transition-duration:.12s}
-.act svg{width:28px;height:28px}
-.act.win{--tone:var(--win);--rim:rgba(143,191,159,.45)}
-.act.loss{--tone:var(--loss);--rim:rgba(212,134,142,.45)}
+.actions{display:flex;gap:8px;flex:none}
+.act{height:38px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--tone);
+  background:rgba(255,255,255,.035);border:1px solid var(--rim);
+  transition:transform .4s var(--spring),opacity .3s,background .25s}
+.act:not([disabled]):active{transform:scale(.93);transition-duration:.12s;background:rgba(255,255,255,.08)}
+.act svg{width:13px;height:13px}
+.act.win{--tone:var(--win);--rim:rgba(143,191,159,.35)}
+.act.loss{--tone:var(--loss);--rim:rgba(212,134,142,.35)}
 .act[disabled]{opacity:.35}
 
 /* graph + history: always open, tap for full screen */
-.extras{display:flex;flex-direction:column;gap:14px;opacity:0;animation:rise .9s var(--ease) .2s forwards}
-.pane{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:14px 16px 12px;cursor:pointer;
+.extras{flex:1;min-height:0;display:flex;flex-direction:row;gap:10px;opacity:0;animation:rise .9s var(--ease) .2s forwards}
+.pane{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:11px 14px 10px;cursor:pointer;
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .45s var(--spring),border-color .3s}
 .pane:active{transform:scale(.98)}
 .pane:focus-visible{outline:none;border-color:rgba(217,180,106,.5)}
-.pane-h{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;color:var(--gold-2);margin-bottom:6px}
+.pane-h{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;color:var(--gold-2);margin-bottom:4px;flex:none}
 .pane-h svg{width:17px;height:17px;color:var(--muted)}
 
 /* chart */
 .chart svg{width:100%;height:130px;display:block;overflow:visible}
+.pane{flex:1 1 0;min-width:0}
+#chartBox{flex:1;min-height:0;display:flex;flex-direction:column}
+.pane .chart{flex:1;min-height:0;display:flex;flex-direction:column}
+.pane .chart svg{flex:1 1 0;height:0;min-height:30px}
+.pane .stats{margin-top:6px;flex:none}
+.pane .stats b{font-size:14px}
+.pane .list{flex:1;min-height:0;overflow:hidden}
+.pane .row{height:40px}
+.pane .row .amt{font-size:15px}
+.pane .row .date{font-size:13px}
+.pane .empty{padding:10px 8px}
+.pane .more{padding:6px 0 0;font-size:12px}
+.pane .stats{flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(244,239,230,.07)}
+.pane .stats>div{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;font-size:12px}
+.pane .stats b{display:inline;font-size:14px}
+@media (max-height:720px){.pane .stats{display:none}}
+.pane .row{gap:8px;padding:0 2px}
+.pane .row .dot{width:7px;height:7px}
 .chart .path{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .chart .draw{animation:draw 1.3s var(--ease) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -232,23 +249,14 @@ input{font:inherit;color:inherit}
     </div>
     <div class="bc-bot"><span id="sub">עוד לא נרשמו משחקים</span><span id="since"></span></div>
     <div class="sep" aria-hidden="true"></div>
-    <label class="amount">
-      <span class="lbl">סכום המשחק</span>
-      <span class="field"><span class="cur">₪</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום המשחק"></span>
-      <span class="uline" aria-hidden="true"></span>
-    </label>
-    <div class="actions">
-      <div class="actwrap">
-        <button class="act win" id="btnWin" disabled aria-label="רווח">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-        רווח
-      </div>
-      <div class="actwrap">
-        <button class="act loss" id="btnLoss" disabled aria-label="הפסד">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>
-        </button>
-        הפסד
+    <div class="entry">
+      <label class="amount">
+        <span class="lbl">סכום המשחק</span>
+        <span class="field"><span class="cur">₪</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום המשחק"></span>
+      </label>
+      <div class="actions">
+        <button class="act win" id="btnWin" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>רווח</button>
+        <button class="act loss" id="btnLoss" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>הפסד</button>
       </div>
     </div>
   </section>
@@ -302,7 +310,7 @@ input{font:inherit;color:inherit}
     $('since').textContent = n ? 'מאז ' + sinceFmt.format(new Date(Math.min(...entries.map(e => e.t)))) : '';
     const from = shown, to = t;
     shown = t;
-    const paint = v => { $('sign').textContent = v < 0 ? '−' : v > 0 ? '+' : ''; $('totalNum').textContent = fmt(Math.round(v * 100) / 100); };
+    const paint = v => { $('sign').textContent = v < 0 ? '−' : ''; $('totalNum').textContent = fmt(Math.round(v * 100) / 100); };
     if (!animate || reduce || from === to) { paint(to); return; }
     el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
     const start = performance.now(), dur = 700;
@@ -315,11 +323,11 @@ input{font:inherit;color:inherit}
   }
 
   /* ---------- chart ---------- */
-  function chartHTML(full) {
+  function chartHTML(full, dims) {
     if (entries.length < 2) return '<div class="chart"><div class="empty">הגרף יופיע אחרי שני משחקים</div></div>';
     const sorted = [...entries].sort((a, b) => a.t - b.t);
     let acc = 0; const pts = [0, ...sorted.map(e => (acc += e.amount))];
-    const W = 320, H = full ? 260 : 130, pad = 10;
+    const W = (dims && dims.w) || 320, H = (dims && dims.h) || (full ? 260 : 130), pad = 10;
     const min = Math.min(0, ...pts), max = Math.max(0, ...pts), span = (max - min) || 1;
     const X = i => pad + (i / (pts.length - 1)) * (W - pad * 2);
     const Y = v => pad + (1 - (v - min) / span) * (H - pad * 2);
@@ -348,14 +356,15 @@ input{font:inherit;color:inherit}
   /* ---------- list ---------- */
   const dateFmt = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'short', year: '2-digit' });
   const PREVIEW = 4;
-  function listHTML(full) {
+  const shortFmt = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'short' });
+  function listHTML(full, limit) {
     if (!entries.length) return '<li class="empty">אין עדיין רשומות</li>';
     const sorted = [...entries].sort((a, b) => b.t - a.t);
-    const shownRows = full ? sorted : sorted.slice(0, PREVIEW);
+    const shownRows = full ? sorted : sorted.slice(0, limit != null ? limit : PREVIEW);
     const rows = shownRows.map((e, i) => `
       <li class="row ${e.amount >= 0 ? 'w' : 'l'}" data-id="${e.id}" style="--i:${Math.min(i, 12)}">
         <span class="dot"></span>
-        <span class="date">${dateFmt.format(new Date(e.t))}</span>
+        <span class="date">${(full ? dateFmt : shortFmt).format(new Date(e.t))}</span>
         <span class="amt">${signed(e.amount)}</span>
         ${full ? '<button class="del" aria-label="מחיקה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : ''}
       </li>`).join('');
@@ -390,10 +399,27 @@ input{font:inherit;color:inherit}
     p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet(p.dataset.open); } });
   });
 
+  /* fit the previews to the space left on screen (no scrolling) */
+  function fitPreview() {
+    const box = $('chartBox');
+    box.innerHTML = chartHTML(false);
+    const svg = box.querySelector('svg');
+    if (svg && svg.clientWidth && svg.clientHeight) box.innerHTML = chartHTML(false, { w: svg.clientWidth, h: svg.clientHeight });
+    const list = $('list');
+    list.innerHTML = listHTML(false, 1);
+    const row = list.querySelector('.row');
+    if (row) {
+      const avail = list.clientHeight, rh = row.offsetHeight || 40;
+      let n = Math.max(1, Math.floor(avail / rh));
+      if (n < entries.length) n = Math.max(1, Math.floor((avail - 22) / rh));
+      list.innerHTML = listHTML(false, n);
+    }
+  }
+  let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(fitPreview, 150); });
+
   function renderAll(animate) {
     renderTotal(animate);
-    $('chartBox').innerHTML = chartHTML(false);
-    $('list').innerHTML = listHTML(false);
+    fitPreview();
     renderSheet();
   }
 
