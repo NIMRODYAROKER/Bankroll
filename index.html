@@ -105,9 +105,9 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .bal .total .pre{position:absolute;right:100%;top:0;white-space:nowrap}
 .bcard.open{height:auto;min-height:40dvh}
 /* gentle fill: chip ring + warm glow behind the balance */
-.cglow{position:absolute;left:50%;top:52%;width:260px;height:260px;transform:translate(-50%,-50%);pointer-events:none;
+.cglow{position:absolute;left:50%;top:var(--ry,52%);width:260px;height:260px;transform:translate(-50%,-50%);pointer-events:none;
   background:radial-gradient(circle,rgba(217,180,106,.13) 0%,rgba(217,180,106,.04) 40%,transparent 70%)}
-.cemb{position:absolute;left:50%;top:52%;width:230px;height:230px;transform:translate(-50%,-50%) rotate(0deg);color:var(--gold);opacity:.09;pointer-events:none;
+.cemb{position:absolute;left:50%;top:var(--ry,52%);width:230px;height:230px;transform:translate(-50%,-50%) rotate(0deg);color:var(--gold);opacity:.09;pointer-events:none;
   animation:spin 120s linear infinite}
 .cemb,.cglow{transition:opacity .4s}
 .bcard.open .cemb{opacity:.04}.bcard.open .cglow{opacity:.5}
@@ -455,8 +455,21 @@ html,body{overflow:hidden;overscroll-behavior:none}
   }
   let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(fitPreview, 150); });
 
+  /* keep the chip ring centered on the balance number */
+  function placeRing() {
+    const c = document.querySelector('.bcard'), n = $('totalNum');
+    if (!c || !n) return;
+    const cr = c.getBoundingClientRect(), nr = n.getBoundingClientRect();
+    if (!nr.height) return;
+    c.style.setProperty('--ry', (nr.top + nr.height / 2 - cr.top) + 'px');
+  }
+  if (window.ResizeObserver) new ResizeObserver(placeRing).observe(document.querySelector('.bal'));
+  addEventListener('resize', placeRing);
+  if (document.fonts) document.fonts.ready.then(placeRing);
+
   function renderAll(animate) {
     renderTotal(animate);
+    placeRing();
     fitPreview();
     renderSheet();
   }
