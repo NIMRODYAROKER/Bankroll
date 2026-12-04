@@ -90,72 +90,67 @@ input{font:inherit;color:inherit}
 /* ---------- Layout ---------- */
 .app{position:relative;z-index:1;max-width:480px;margin:0 auto;
   padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 28px);
-  display:flex;flex-direction:column;gap:16px;min-height:100dvh}
+  display:flex;flex-direction:column;gap:24px;min-height:100dvh}
 
-.brand{display:flex;align-items:center;gap:10px;justify-content:center;padding:4px 0 2px;opacity:0;animation:rise .8s var(--ease) .05s forwards}
-.brand svg{width:30px;height:30px}
-.brand span{font-weight:700;letter-spacing:.22em;font-size:13px;text-transform:uppercase;color:var(--gold-2)}
-
-/* hero total */
-.hero{text-align:center;padding:26px 0 8px;opacity:0;animation:rise .9s var(--ease) .12s forwards}
-.label{font-size:13px;color:var(--muted);letter-spacing:.04em}
-.total{font-weight:800;font-size:clamp(56px,17vw,84px);line-height:1.05;margin:8px 0 6px;
-  direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
-  background:linear-gradient(180deg,#fff 0%,var(--c,#f4efe6) 120%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  transition:--c .4s;filter:drop-shadow(0 8px 30px var(--cg,rgba(0,0,0,0)))}
-.total.pos{--c:var(--win);--cg:rgba(63,212,143,.25)}
-.total.neg{--c:var(--loss);--cg:rgba(255,93,108,.25)}
-.total .cur{font-size:.5em;font-weight:500;margin:0 4px 0 2px;vertical-align:.38em;opacity:.75}
-.total.bump{animation:bump .5s var(--spring)}
-@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
-.sub{font-size:13px;color:var(--muted)}
-
-/* glass card */
-.card{background:var(--glass);border:1px solid var(--line);
-  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
-  border-radius:34px 34px 34px 18px;padding:18px;
-  box-shadow:0 30px 80px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06);
-  opacity:0;animation:rise .9s var(--ease) .22s forwards}
 @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 
-.amount{position:relative;display:flex;align-items:center;gap:8px;height:68px;border-radius:999px;
-  background:rgba(0,0,0,.35);border:1px solid var(--line);padding:0 24px;
-  transition:border-color .3s,box-shadow .3s}
-.amount:focus-within{border-color:rgba(217,180,106,.55);box-shadow:0 0 0 5px rgba(217,180,106,.10),0 0 40px rgba(217,180,106,.12)}
-.amount .cur{font-size:22px;color:var(--gold);font-weight:500}
-.amount input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:30px;font-weight:700;
-  direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
-.amount input::placeholder{color:rgba(244,239,230,.22);font-weight:500}
+/* black card (hero total) */
+.bcard{position:relative;overflow:hidden;min-height:214px;border-radius:24px;padding:22px 24px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  background:linear-gradient(135deg,#1a1a1e 0%,#0c0c0f 55%,#18160f 100%);
+  border:1px solid rgba(217,180,106,.35);
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.9),inset 0 1px 0 rgba(241,217,164,.18);
+  opacity:0;animation:rise .9s var(--ease) .08s forwards}
+.bcard::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(241,217,164,.07) 50%,transparent 65%)}
+.bcard .emb{position:absolute;width:220px;height:220px;left:-60px;bottom:-80px;color:var(--gold);opacity:.10}
+.bc-top,.bc-bot{position:relative;display:flex;justify-content:space-between;align-items:center}
+.bc-top span{font-weight:600;letter-spacing:.28em;font-size:12px;color:var(--gold-2)}
+.bc-top svg{width:26px;height:26px}
+.bc-bot{font-size:12px;color:var(--muted)}
+.label{position:relative;font-size:12px;color:var(--muted);margin-bottom:4px}
+.total{position:relative;font-weight:700;font-size:clamp(42px,13vw,56px);line-height:1;
+  direction:ltr;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
+  color:var(--c,var(--gold-2));transition:color .4s}
+.total.neg{--c:var(--loss)}
+.total .cur{font-size:.55em;font-weight:500;margin:0 3px 0 2px;vertical-align:.3em;opacity:.8}
+.total.bump{animation:bump .5s var(--spring)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
 
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.act{height:76px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:10px;
-  font-weight:700;font-size:18px;position:relative;overflow:hidden;
+/* amount entry */
+.card{display:flex;flex-direction:column;align-items:center;gap:22px;opacity:0;animation:rise .9s var(--ease) .2s forwards}
+.amount{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+.amount .lbl{font-size:13px;color:var(--muted)}
+.amount .field{display:flex;align-items:baseline;justify-content:center;gap:4px;direction:ltr}
+.amount .cur{font-size:28px;font-weight:300;color:var(--gold)}
+.amount input{width:1.2ch;max-width:70vw;box-sizing:content-box;padding:0 2px;background:none;border:0;outline:0;font-size:46px;font-weight:300;
+  letter-spacing:-.02em;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
+.amount input::placeholder{color:rgba(244,239,230,.28)}
+.amount .uline{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transition:width .5s var(--spring)}
+.amount:focus-within .uline{width:200px}
+
+.actions{display:flex;justify-content:center;gap:28px}
+.actwrap{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.act{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;position:relative;
   transition:transform .45s var(--spring),opacity .3s,filter .3s;
-  box-shadow:0 18px 40px -14px var(--sh),inset 0 1px 0 rgba(255,255,255,.25)}
-.act:active{transform:scale(.93);transition-duration:.12s}
-.act svg{width:26px;height:26px}
-.act.win{background:linear-gradient(160deg,#4be39d,#18a36a 70%);color:#03170e;--sh:rgba(63,212,143,.55)}
-.act.loss{background:linear-gradient(160deg,#ff7480,#d93448 70%);color:#22040a;--sh:rgba(255,93,108,.5)}
+  box-shadow:0 18px 36px -12px var(--sh),inset 0 1px 0 rgba(255,255,255,.35)}
+.act:active{transform:scale(.9);transition-duration:.12s}
+.act svg{width:30px;height:30px}
+.act.win{background:radial-gradient(circle at 35% 30%,#5cf0ad,#16955f);color:#03170e;--sh:rgba(63,212,143,.6)}
+.act.loss{background:radial-gradient(circle at 35% 30%,#ff8a94,#c92a3f);color:#22040a;--sh:rgba(255,93,108,.55)}
 .act[disabled]{opacity:.32;filter:saturate(.4);box-shadow:none}
-.act::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(120%);}
-.act:not([disabled]):hover::after{transition:transform .9s var(--ease);transform:translateX(-120%)}
 
-/* collapsibles */
-.extras{display:flex;flex-direction:column;gap:10px;opacity:0;animation:rise .9s var(--ease) .32s forwards}
-.toggle{width:100%;height:54px;border-radius:999px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;
-  background:rgba(22,22,26,.45);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  font-size:15px;font-weight:500;transition:transform .4s var(--spring),background .3s}
-.toggle:active{transform:scale(.97)}
-.toggle .l{display:flex;align-items:center;gap:12px}
-.ico{width:32px;height:32px;display:grid;place-items:center;border-radius:46% 54% 50% 50% / 52% 48% 52% 48%;background:rgba(217,180,106,.12);color:var(--gold)}
-.ico svg{width:17px;height:17px}
-.chev{width:18px;height:18px;color:var(--muted);transition:transform .5s var(--spring)}
-.sect.open .chev{transform:rotate(180deg)}
-.sect.open .toggle{background:rgba(30,30,35,.6)}
+/* tabs: history / chart (collapsed until tapped) */
+.extras{display:flex;flex-direction:column;gap:6px;opacity:0;animation:rise .9s var(--ease) .32s forwards}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;
+  background:rgba(22,22,26,.7);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tab{height:44px;border-radius:999px;font-size:14px;font-weight:500;color:var(--muted);transition:background .3s,color .3s,transform .4s var(--spring)}
+.tab:active{transform:scale(.96)}
+.tab[aria-selected="true"]{background:rgba(217,180,106,.16);color:var(--gold-2)}
 .panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
 .sect.open .panel{grid-template-rows:1fr}
 .panel>div{overflow:hidden}
-.inner{padding:12px 4px 4px;opacity:0;transform:translateY(-8px);transition:opacity .4s,transform .5s var(--ease)}
+.inner{padding:8px 0 4px;opacity:0;transform:translateY(-8px);transition:opacity .4s,transform .5s var(--ease)}
 .sect.open .inner{opacity:1;transform:none;transition-delay:.12s}
 
 /* chart */
@@ -171,8 +166,9 @@ input{font:inherit;color:inherit}
 
 /* history */
 .list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.row{display:flex;align-items:center;gap:12px;height:58px;padding:0 10px 0 18px;border-radius:999px;
-  background:rgba(22,22,26,.5);border:1px solid var(--line);
+.list{gap:0}
+.row{display:flex;align-items:center;gap:12px;height:54px;padding:0 4px 0 6px;
+  border-bottom:1px solid rgba(244,239,230,.07);
   animation:rowIn .55s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
 @keyframes rowIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .row .dot{width:9px;height:9px;border-radius:50%;flex:none}
@@ -201,7 +197,7 @@ input{font:inherit;color:inherit}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .brand,.hero,.card,.extras{opacity:1}
+  .bcard,.card,.extras{opacity:1}
   .chart .draw{stroke-dashoffset:0!important}
 }
 </style>
@@ -237,53 +233,54 @@ input{font:inherit;color:inherit}
 </div>
 
 <main class="app">
-  <header class="brand">
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2b3"/><stop offset="1" stop-color="#b8893f"/></linearGradient></defs>
-      <circle cx="32" cy="32" r="29" fill="none" stroke="url(#lg)" stroke-width="2.5"/>
-      <circle cx="32" cy="32" r="23" fill="none" stroke="url(#lg)" stroke-width="5" stroke-dasharray="9 9" opacity=".9"/>
-      <path d="M21 39 L29 31 L34 35 L44 24" fill="none" stroke="url(#lg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <span>Bankroll</span>
-  </header>
-
-  <section class="hero">
-    <div class="label">הכסף שלך בפוקר</div>
-    <div class="total" id="total"><span id="sign"></span><span class="cur">₪</span><span id="totalNum">0</span></div>
-    <div class="sub" id="sub">עוד לא נרשמו משחקים</div>
+  <section class="bcard">
+    <svg class="emb" aria-hidden="true"><use href="#ring"/></svg>
+    <div class="bc-top">
+      <span>BANKROLL</span>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="none" stroke="#d9b46a" stroke-width="2.5"/>
+        <circle cx="32" cy="32" r="22" fill="none" stroke="#d9b46a" stroke-width="5" stroke-dasharray="9 9"/>
+      </svg>
+    </div>
+    <div>
+      <div class="label">יתרה כוללת</div>
+      <div class="total" id="total"><span id="sign"></span><span class="cur">₪</span><span id="totalNum">0</span></div>
+    </div>
+    <div class="bc-bot"><span id="sub">עוד לא נרשמו משחקים</span><span id="since"></span></div>
   </section>
 
   <section class="card">
     <label class="amount">
-      <span class="cur">₪</span>
-      <input id="amt" inputmode="decimal" autocomplete="off" placeholder="סכום" aria-label="סכום">
+      <span class="lbl">סכום המשחק</span>
+      <span class="field"><span class="cur">₪</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום המשחק"></span>
+      <span class="uline" aria-hidden="true"></span>
     </label>
     <div class="actions">
-      <button class="act win" id="btnWin" disabled aria-label="רווח">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <div class="actwrap">
+        <button class="act win" id="btnWin" disabled aria-label="רווח">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
         רווח
-      </button>
-      <button class="act loss" id="btnLoss" disabled aria-label="הפסד">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>
+      </div>
+      <div class="actwrap">
+        <button class="act loss" id="btnLoss" disabled aria-label="הפסד">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
         הפסד
-      </button>
+      </div>
     </div>
   </section>
 
   <section class="extras">
-    <div class="sect" id="sChart">
-      <button class="toggle" aria-expanded="false">
-        <span class="l"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>גרף</span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
-      <div class="panel"><div><div class="inner" id="chartBox"></div></div></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="false" data-for="sList">היסטוריה</button>
+      <button class="tab" role="tab" aria-selected="false" data-for="sChart">גרף</button>
     </div>
     <div class="sect" id="sList">
-      <button class="toggle" aria-expanded="false">
-        <span class="l"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg></span>היסטוריה</span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
       <div class="panel"><div><div class="inner"><ul class="list" id="list"></ul></div></div></div>
+    </div>
+    <div class="sect" id="sChart">
+      <div class="panel"><div><div class="inner" id="chartBox"></div></div></div>
     </div>
   </section>
 </main>
@@ -327,6 +324,7 @@ input{font:inherit;color:inherit}
   }
 
   /* ---------- total ---------- */
+  const sinceFmt = new Intl.DateTimeFormat('he-IL', { month: 'short', year: 'numeric' });
   let shown = sum();
   function renderTotal(animate) {
     const t = sum();
@@ -335,6 +333,7 @@ input{font:inherit;color:inherit}
     el.classList.toggle('neg', t < 0);
     const n = entries.length;
     $('sub').textContent = n ? `${n} ${n === 1 ? 'משחק' : 'משחקים'}` : 'עוד לא נרשמו משחקים';
+    $('since').textContent = n ? 'מאז ' + sinceFmt.format(new Date(Math.min(...entries.map(e => e.t)))) : '';
     const from = shown, to = t;
     shown = t;
     const paint = v => { $('sign').textContent = v < 0 ? '−' : v > 0 ? '+' : ''; $('totalNum').textContent = fmt(Math.round(v * 100) / 100); };
@@ -423,12 +422,15 @@ input{font:inherit;color:inherit}
     const v = parseFloat(input.value.replace(/[^\d.]/g, ''));
     return isFinite(v) && v > 0 ? v : 0;
   };
+  const fitInput = () => { input.style.width = Math.max(1.2, (input.value || input.placeholder).length * .62) + 'em'; };
+  fitInput();
   input.addEventListener('input', () => {
     let v = input.value.replace(/[^\d.]/g, '');
     const parts = v.split('.');
     if (parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
     const [a, b] = v.split('.');
     input.value = (a ? Number(a).toLocaleString('en-US') : '') + (b !== undefined ? '.' + b.slice(0, 2) : '');
+    fitInput();
     const ok = parse() > 0;
     $('btnWin').disabled = $('btnLoss').disabled = !ok;
   });
@@ -438,7 +440,7 @@ input{font:inherit;color:inherit}
     if (!v) return;
     const e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), amount: sign * v, t: Date.now() };
     entries.push(e); save();
-    input.value = ''; input.blur();
+    input.value = ''; input.blur(); fitInput();
     $('btnWin').disabled = $('btnLoss').disabled = true;
     renderAll(true);
     toast(`נרשם <b>${signed(e.amount)}</b>`, () => {
@@ -462,13 +464,16 @@ input{font:inherit;color:inherit}
   });
 
   /* ---------- collapsibles ---------- */
-  document.querySelectorAll('.sect .toggle').forEach(b => {
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(b => {
     b.addEventListener('click', () => {
-      const s = b.closest('.sect');
-      const open = !s.classList.contains('open');
-      if (open) { s.id === 'sChart' ? renderChart() : renderList(); }
-      s.classList.toggle('open', open);
-      b.setAttribute('aria-expanded', open);
+      const open = b.getAttribute('aria-selected') !== 'true';
+      tabs.forEach(t => {
+        const on = open && t === b;
+        t.setAttribute('aria-selected', on);
+        $(t.dataset.for).classList.toggle('open', on);
+      });
+      if (open) { b.dataset.for === 'sChart' ? renderChart() : renderList(); }
     });
   });
 
