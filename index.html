@@ -121,10 +121,10 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .grip{width:38px;height:4px;border-radius:2px;background:rgba(244,239,230,.22);margin:0 auto;flex:none}
 .amount{position:relative;display:flex;justify-content:center;align-items:baseline;direction:ltr;padding:8px 0 4px;cursor:text;
   --tone:var(--gold-2);color:var(--tone)}
-.amount input{width:1.2ch;max-width:100%;box-sizing:content-box;padding:0;background:none;border:0;outline:0;caret-color:transparent;
+.amount input{width:1.2ch;max-width:100%;box-sizing:content-box;padding:0 .14em;background:none;border:0;outline:0;caret-color:transparent;
   font-size:76px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--tone);text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
 .amount input::placeholder{color:currentColor;opacity:.25}
-.amount .cur{font-size:26px;font-weight:500;color:var(--gold-2);opacity:.6;margin-left:6px}
+.amount .cur{font-size:26px;font-weight:500;color:var(--gold-2);opacity:.6;margin-left:0}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .act{height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;
   font-size:16px;font-weight:500;letter-spacing:.02em;color:var(--c);
@@ -560,7 +560,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
     mctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const txt = input.value || input.placeholder;
     const ls = parseFloat(cs.letterSpacing) || 0;
-    const w = mctx.measureText(txt).width + ls * txt.length + 8;
+    const w = mctx.measureText(txt).width + ls * txt.length + 12;
     input.style.width = Math.ceil(w) + 'px';
   };
   if (document.fonts) document.fonts.ready.then(fitInput);
@@ -569,7 +569,10 @@ html,body{overflow:hidden;overscroll-behavior:none}
     let v = input.value.replace(/[^\d.]/g, '');
     const parts = v.split('.');
     if (parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
-    const [a, b] = v.split('.');
+    let [a, b] = v.split('.');
+    /* max 9,999 */
+    if (a && a.length > 4) a = a.slice(0, 4);
+    if (a === '9999') b = undefined;
     input.value = (a ? Number(a).toLocaleString('en-US') : '') + (b !== undefined ? '.' + b.slice(0, 2) : '');
     fitInput();
     setActs();
