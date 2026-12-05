@@ -553,7 +553,17 @@ html,body{overflow:hidden;overscroll-behavior:none}
     const v = parseFloat(input.value.replace(/[^\d.]/g, ''));
     return isFinite(v) && v > 0 ? v : 0;
   };
-  const fitInput = () => { input.style.width = Math.max(1.2, (input.value || input.placeholder).length * .62) + 'em'; };
+  /* size the field to the real width of the digits so nothing gets cut */
+  const mctx = document.createElement('canvas').getContext('2d');
+  const fitInput = () => {
+    const cs = getComputedStyle(input);
+    mctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const txt = input.value || input.placeholder;
+    const ls = parseFloat(cs.letterSpacing) || 0;
+    const w = mctx.measureText(txt).width + ls * txt.length + 8;
+    input.style.width = Math.ceil(w) + 'px';
+  };
+  if (document.fonts) document.fonts.ready.then(fitInput);
   fitInput();
   input.addEventListener('input', () => {
     let v = input.value.replace(/[^\d.]/g, '');
