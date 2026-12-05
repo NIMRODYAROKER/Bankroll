@@ -171,6 +171,17 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .pane .row .dot{width:7px;height:7px}
 .chart .path{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .chart .draw{animation:draw 1.3s var(--ease) forwards}
+.chart{position:relative}
+.chart svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sheet .chart{padding-top:62px}
+.scrub{position:absolute;left:0;right:0;pointer-events:none;opacity:0;transition:opacity .2s}
+.chart.scrubbing .scrub{opacity:1}
+.scrub .vl{position:absolute;top:0;bottom:0;width:1px;margin-left:-.5px;background:linear-gradient(180deg,rgba(244,239,230,.45),rgba(244,239,230,.05))}
+.scrub .pt{position:absolute;width:12px;height:12px;border-radius:50%;margin:-6px 0 0 -6px;background:var(--c);box-shadow:0 0 0 5px rgba(255,255,255,.1)}
+.scrub .tip{position:absolute;top:-10px;transform:translate(-50%,-100%);padding:7px 14px;border-radius:14px;text-align:center;white-space:nowrap;
+  background:rgba(28,28,32,.9);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 30px -10px rgba(0,0,0,.8)}
+.scrub .tip b{display:block;font-size:18px;font-weight:700;color:var(--c);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.scrub .tip span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
 @keyframes draw{to{stroke-dashoffset:0}}
 .stats{display:flex;justify-content:space-around;margin-top:8px;font-size:12px;color:var(--muted);text-align:center}
 .stats b{display:block;font-size:15px;color:var(--ink);font-weight:700;direction:ltr;font-variant-numeric:tabular-nums}
@@ -366,12 +377,13 @@ html,body{overflow:hidden;overscroll-behavior:none}
     const gid = full ? 'agf' : 'agp';
     const best = Math.max(...sorted.map(e => e.amount)), worst = Math.min(...sorted.map(e => e.amount));
     const avg = last / sorted.length;
+    if (full) geo = { pts, times: [null, ...sorted.map(e => e.t)], X, Y, H, col };
     return `<div class="chart">
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
         <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${last >= 0 ? '#8fbf9f' : '#d4868e'}" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
         <line x1="${pad}" x2="${W - pad}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(244,239,230,.18)" stroke-dasharray="3 5"/>
         <path d="${area}" fill="url(#${gid})"/>
-        <path class="path draw" d="${d}" stroke="${col}" vector-effect="non-scaling-stroke" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <path class="path draw" d="${d}" stroke="${col}"/>
         <circle cx="${X(pts.length - 1)}" cy="${Y(last)}" r="4" fill="${col}"/>
       </svg>
       <div class="stats">
@@ -379,6 +391,63 @@ html,body{overflow:hidden;overscroll-behavior:none}
         <div><b>${signed(Math.round(avg))}</b>ממוצע</div>
         <div><b>${signed(worst)}</b>הכי גרוע</div>
       </div></div>`;
+  }
+
+  /* draw-in: measure the real line length so it always finishes at the end */
+  function armDraw(root) {
+    root.querySelectorAll('.path.draw').forEach(p => {
+      const L = Math.ceil(p.getTotalLength()) + 2;
+      p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+    });
+  }
+
+  /* long-press and drag on the full chart to read the value at each point */
+  let geo = null;
+  function attachScrub(chart) {
+    const svg = chart && chart.querySelector('svg');
+    if (!svg || !geo) return;
+    const ov = document.createElement('div');
+    ov.className = 'scrub';
+    ov.innerHTML = '<div class="vl"></div><div class="pt"></div><div class="tip"><b></b><span></span></div>';
+    const sr = svg.getBoundingClientRect();
+    ov.style.top = (sr.top - chart.getBoundingClientRect().top) + 'px'; ov.style.height = sr.height + 'px';
+    ov.style.setProperty('--c', geo.col);
+    chart.appendChild(ov);
+    const vl = ov.querySelector('.vl'), pt = ov.querySelector('.pt'), tip = ov.querySelector('.tip');
+    let timer = null, active = false, sx = 0, sy = 0;
+    const show = clientX => {
+      const r = svg.getBoundingClientRect(), n = geo.pts.length;
+      const x = (clientX - r.left) * (svg.viewBox.baseVal.width / r.width);
+      let i = 0, best = Infinity;
+      for (let k = 0; k < n; k++) { const dd = Math.abs(geo.X(k) - x); if (dd < best) { best = dd; i = k; } }
+      const sxr = r.width / svg.viewBox.baseVal.width, syr = r.height / svg.viewBox.baseVal.height;
+      const px = geo.X(i) * sxr, py = geo.Y(geo.pts[i]) * syr;
+      vl.style.left = px + 'px';
+      pt.style.left = px + 'px'; pt.style.top = py + 'px';
+      const v = geo.pts[i];
+      pt.style.background = tip.querySelector('b').style.color = v >= 0 ? 'var(--win)' : 'var(--loss)';
+      tip.querySelector('b').textContent = signed(Math.round(v * 100) / 100);
+      tip.querySelector('span').textContent = i === 0 ? 'התחלה' : 'משחק ' + i + ' · ' + dateFmt.format(new Date(geo.times[i]));
+      const w = tip.offsetWidth / 2;
+      tip.style.left = Math.min(r.width - w, Math.max(w, px)) + 'px';
+    };
+    const start = (x, y) => {
+      sx = x; sy = y; clearTimeout(timer);
+      timer = setTimeout(() => { active = true; chart.classList.add('scrubbing'); show(sx); }, 280);
+    };
+    const end = () => { clearTimeout(timer); active = false; chart.classList.remove('scrubbing'); };
+    svg.addEventListener('touchstart', e => start(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    svg.addEventListener('touchmove', e => {
+      const t = e.touches[0];
+      if (active) { e.preventDefault(); show(t.clientX); }
+      else if (Math.abs(t.clientX - sx) > 8 || Math.abs(t.clientY - sy) > 8) clearTimeout(timer);
+    }, { passive: false });
+    svg.addEventListener('touchend', end); svg.addEventListener('touchcancel', end);
+    svg.addEventListener('contextmenu', e => e.preventDefault());
+    let down = false;
+    svg.addEventListener('mousedown', e => { down = true; start(e.clientX, e.clientY); });
+    addEventListener('mousemove', e => { if (down && active) show(e.clientX); });
+    addEventListener('mouseup', () => { if (down) { down = false; end(); } });
   }
 
   /* ---------- list ---------- */
@@ -406,6 +475,12 @@ html,body{overflow:hidden;overscroll-behavior:none}
     if (!sheetMode) return;
     $('sheetTitle').textContent = sheetMode === 'chart' ? 'גרף' : 'היסטוריה';
     $('sheetBody').innerHTML = sheetMode === 'chart' ? chartHTML(true) : `<ul class="list">${listHTML(true)}</ul>`;
+    if (sheetMode === 'chart') {
+      const svg = $('sheetBody').querySelector('svg');
+      if (svg && svg.clientWidth && svg.clientHeight) $('sheetBody').innerHTML = chartHTML(true, { w: svg.clientWidth, h: svg.clientHeight });
+      armDraw($('sheetBody'));
+      attachScrub($('sheetBody').querySelector('.chart'));
+    }
   }
   function openSheet(mode) {
     sheetMode = mode; renderSheet();
@@ -433,6 +508,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
     box.innerHTML = chartHTML(false);
     const svg = box.querySelector('svg');
     if (svg && svg.clientWidth && svg.clientHeight) box.innerHTML = chartHTML(false, { w: svg.clientWidth, h: svg.clientHeight });
+    armDraw(box);
     const list = $('list');
     list.innerHTML = listHTML(false, 1);
     const row = list.querySelector('.row');
